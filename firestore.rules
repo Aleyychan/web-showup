@@ -1,0 +1,303 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================
+    // Global Hardened Primitives
+    // =========================================================
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAdmin() {
+      return isVerifiedEmail() && (
+        request.auth.token.email == 'lnmthuong0110@gmail.com' ||
+        request.auth.token.email == 'nnhth1307@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // =========================================================
+    // Entity Validation Blueprints (Anti-Update-Gap)
+    // =========================================================
+    function isValidAdmin(data, adminId) {
+      return data.keys().hasAll(['uid', 'role', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'role', 'createdAt'])
+        && isValidId(data.uid)
+        && data.uid == adminId
+        && data.role is string
+        && data.role == 'admin'
+        && data.createdAt is timestamp;
+    }
+
+    function isValidCategory(data, categoryId) {
+      return data.keys().hasAll(['id', 'name'])
+        && data.keys().hasOnly(['id', 'name', 'description'])
+        && isValidId(data.id)
+        && data.id == categoryId
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 120
+        && (!('description' in data) || (data.description is string && data.description.size() <= 500));
+    }
+
+    function isValidCharacter(data, characterId) {
+      return data.keys().hasAll(['id', 'category_id', 'name', 'image_url', 'slogan', 'tag', 'authorUid', 'createdAt'])
+        && data.keys().hasOnly(['id', 'category_id', 'name', 'image_url', 'slogan', 'tag', 'authorUid', 'createdAt'])
+        && isValidId(data.id)
+        && data.id == characterId
+        && isValidId(data.category_id)
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 160
+        && data.image_url is string
+        && data.image_url.size() >= 1
+        && data.image_url.size() <= 400000
+        && data.slogan is string
+        && data.slogan.size() >= 1
+        && data.slogan.size() <= 600
+        && data.tag is string
+        && data.tag.size() >= 1
+        && data.tag.size() <= 400
+        && isValidId(data.authorUid)
+        && data.authorUid == request.auth.uid
+        && data.createdAt is timestamp;
+    }
+
+    function isValidStory(data, storyId) {
+      return data.keys().hasAll(['id', 'character_id', 'story_content', 'authorUid'])
+        && data.keys().hasOnly(['id', 'character_id', 'story_content', 'authorUid'])
+        && isValidId(data.id)
+        && data.id == storyId
+        && isValidId(data.character_id)
+        && data.story_content is string
+        && data.story_content.size() >= 1
+        && data.story_content.size() <= 20000
+        && isValidId(data.authorUid)
+        && data.authorUid == request.auth.uid;
+    }
+
+    function isValidInfoDetails(details) {
+      return details is map
+        && details.keys().hasOnly(['age', 'gender', 'role', 'personality', 'danger_level', 'fetish_tags', 'roleplay_greeting'])
+        && (!('age' in details) || (details.age is string && details.age.size() <= 64))
+        && (!('gender' in details) || (details.gender is string && details.gender.size() <= 64))
+        && (!('role' in details) || (details.role is string && details.role.size() <= 160))
+        && (!('personality' in details) || (details.personality is string && details.personality.size() <= 4000))
+        && (!('danger_level' in details) || (details.danger_level is string && details.danger_level in ['Thấp', 'Trung Bình', 'Nguy Hiểm', 'Tuyệt Mật', 'Tử Địa']))
+        && (!('roleplay_greeting' in details) || (details.roleplay_greeting is string && details.roleplay_greeting.size() <= 4000))
+        && (!('fetish_tags' in details) || (
+          details.fetish_tags is list
+          && details.fetish_tags.size() <= 30
+          && (details.fetish_tags.size() == 0 || (details.fetish_tags[0] is string && details.fetish_tags[0].size() <= 100))
+        ));
+    }
+
+    function isValidInfo(data, infoId) {
+      return data.keys().hasAll(['id', 'character_id', 'info_details', 'authorUid'])
+        && data.keys().hasOnly(['id', 'character_id', 'info_details', 'authorUid'])
+        && isValidId(data.id)
+        && data.id == infoId
+        && isValidId(data.character_id)
+        && isValidInfoDetails(data.info_details)
+        && isValidId(data.authorUid)
+        && data.authorUid == request.auth.uid;
+    }
+
+    function isValidNpcItem(item) {
+      return item is map
+        && item.keys().hasAll(['id', 'name', 'relation', 'brief'])
+        && item.keys().hasOnly(['id', 'name', 'relation', 'avatar', 'brief'])
+        && isValidId(item.id)
+        && item.name is string && item.name.size() >= 1 && item.name.size() <= 120
+        && item.relation is string && item.relation.size() <= 160
+        && item.brief is string && item.brief.size() <= 1000
+        && (!('avatar' in item) || (item.avatar is string && item.avatar.size() <= 1000));
+    }
+
+    function isValidNPCList(data, npcId) {
+      return data.keys().hasAll(['id', 'character_id', 'npc_list_data', 'authorUid'])
+        && data.keys().hasOnly(['id', 'character_id', 'npc_list_data', 'authorUid'])
+        && isValidId(data.id)
+        && data.id == npcId
+        && isValidId(data.character_id)
+        && data.npc_list_data is list
+        && data.npc_list_data.size() <= 30
+        && (data.npc_list_data.size() == 0 || isValidNpcItem(data.npc_list_data[0]))
+        && isValidId(data.authorUid)
+        && data.authorUid == request.auth.uid;
+    }
+
+    function isValidLink(data, linkId) {
+      return data.keys().hasAll(['id', 'character_id', 'destination_url', 'authorUid'])
+        && data.keys().hasOnly(['id', 'character_id', 'destination_url', 'authorUid'])
+        && isValidId(data.id)
+        && data.id == linkId
+        && isValidId(data.character_id)
+        && data.destination_url is string
+        && data.destination_url.size() >= 1
+        && data.destination_url.size() <= 2048
+        && data.destination_url.matches('^https?://.*')
+        && isValidId(data.authorUid)
+        && data.authorUid == request.auth.uid;
+    }
+
+    // =========================================================
+    // 0. admins (PII / RBAC Isolation — Admin-only, no list scraping)
+    // =========================================================
+    match /admins/{adminId} {
+      allow get: if isVerifiedEmail() && isValidId(adminId) && (request.auth.uid == adminId || isAdmin());
+      allow list: if false;
+      allow create: if isVerifiedEmail() && isValidId(adminId) && isValidAdmin(incoming(), adminId) && incoming().createdAt == request.time && isAdmin();
+      allow update: if false;
+      allow delete: if isVerifiedEmail() && isValidId(adminId) && isAdmin();
+    }
+
+    // =========================================================
+    // 1. Categories_DB (Public Catalog Read, Admin Write)
+    // =========================================================
+    match /Categories_DB/{categoryId} {
+      allow get: if isValidId(categoryId);
+      allow list: if true;
+      allow create: if isVerifiedEmail() && isValidId(categoryId) && isValidCategory(incoming(), categoryId) && isAdmin();
+      allow update: if isVerifiedEmail()
+        && isValidId(categoryId)
+        && isValidCategory(incoming(), categoryId)
+        && isAdmin()
+        && incoming().id == existing().id
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description']);
+      allow delete: if isVerifiedEmail() && isValidId(categoryId) && isAdmin();
+    }
+
+    // =========================================================
+    // 2. Characters_DB (Public Catalog Read, Admin Write)
+    // =========================================================
+    match /Characters_DB/{characterId} {
+      allow get: if isValidId(characterId);
+      allow list: if true;
+      allow create: if isVerifiedEmail()
+        && isValidId(characterId)
+        && isValidCharacter(incoming(), characterId)
+        && incoming().createdAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedEmail()
+        && isValidId(characterId)
+        && isValidCharacter(incoming(), characterId)
+        && isAdmin()
+        && incoming().id == existing().id
+        && incoming().authorUid == existing().authorUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['category_id', 'name', 'image_url', 'slogan', 'tag']);
+      allow delete: if isVerifiedEmail() && isValidId(characterId) && isAdmin();
+    }
+
+    // =========================================================
+    // 3. Stories_DB (Public Catalog Read, Admin Write + Atomic Parent Check)
+    // =========================================================
+    match /Stories_DB/{storyId} {
+      allow get: if isValidId(storyId);
+      allow list: if true;
+      allow create: if isVerifiedEmail()
+        && isValidId(storyId)
+        && isValidStory(incoming(), storyId)
+        && isAdmin()
+        && existsAfter(/databases/$(database)/documents/Characters_DB/$(incoming().character_id));
+      allow update: if isVerifiedEmail()
+        && isValidId(storyId)
+        && isValidStory(incoming(), storyId)
+        && isAdmin()
+        && incoming().id == existing().id
+        && incoming().character_id == existing().character_id
+        && incoming().authorUid == existing().authorUid
+        && incoming().diff(existing()).affectedKeys().hasOnly(['story_content']);
+      allow delete: if isVerifiedEmail() && isValidId(storyId) && isAdmin();
+    }
+
+    // =========================================================
+    // 4. Infos_DB (Public Catalog Read, Admin Write + Atomic Parent Check)
+    // =========================================================
+    match /Infos_DB/{infoId} {
+      allow get: if isValidId(infoId);
+      allow list: if true;
+      allow create: if isVerifiedEmail()
+        && isValidId(infoId)
+        && isValidInfo(incoming(), infoId)
+        && isAdmin()
+        && existsAfter(/databases/$(database)/documents/Characters_DB/$(incoming().character_id));
+      allow update: if isVerifiedEmail()
+        && isValidId(infoId)
+        && isValidInfo(incoming(), infoId)
+        && isAdmin()
+        && incoming().id == existing().id
+        && incoming().character_id == existing().character_id
+        && incoming().authorUid == existing().authorUid
+        && incoming().diff(existing()).affectedKeys().hasOnly(['info_details']);
+      allow delete: if isVerifiedEmail() && isValidId(infoId) && isAdmin();
+    }
+
+    // =========================================================
+    // 5. NPCs_DB (Public Catalog Read, Admin Write + Atomic Parent Check)
+    // =========================================================
+    match /NPCs_DB/{npcId} {
+      allow get: if isValidId(npcId);
+      allow list: if true;
+      allow create: if isVerifiedEmail()
+        && isValidId(npcId)
+        && isValidNPCList(incoming(), npcId)
+        && isAdmin()
+        && existsAfter(/databases/$(database)/documents/Characters_DB/$(incoming().character_id));
+      allow update: if isVerifiedEmail()
+        && isValidId(npcId)
+        && isValidNPCList(incoming(), npcId)
+        && isAdmin()
+        && incoming().id == existing().id
+        && incoming().character_id == existing().character_id
+        && incoming().authorUid == existing().authorUid
+        && incoming().diff(existing()).affectedKeys().hasOnly(['npc_list_data']);
+      allow delete: if isVerifiedEmail() && isValidId(npcId) && isAdmin();
+    }
+
+    // =========================================================
+    // 6. Links_DB (Public Catalog Read, Admin Write + Atomic Parent Check)
+    // =========================================================
+    match /Links_DB/{linkId} {
+      allow get: if isValidId(linkId);
+      allow list: if true;
+      allow create: if isVerifiedEmail()
+        && isValidId(linkId)
+        && isValidLink(incoming(), linkId)
+        && isAdmin()
+        && existsAfter(/databases/$(database)/documents/Characters_DB/$(incoming().character_id));
+      allow update: if isVerifiedEmail()
+        && isValidId(linkId)
+        && isValidLink(incoming(), linkId)
+        && isAdmin()
+        && incoming().id == existing().id
+        && incoming().character_id == existing().character_id
+        && incoming().authorUid == existing().authorUid
+        && incoming().diff(existing()).affectedKeys().hasOnly(['destination_url']);
+      allow delete: if isVerifiedEmail() && isValidId(linkId) && isAdmin();
+    }
+  }
+}

@@ -1,0 +1,167 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-heading: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    color: #e2e8f0;
+    background-color: #050207;
+    overflow-x: hidden;
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .font-gothic-title {
+    font-family: var(--font-heading);
+    letter-spacing: 0.04em;
+  }
+
+  .font-serif {
+    font-family: var(--font-heading);
+  }
+
+  .font-times-italic {
+    font-family: 'Times New Roman', Times, serif;
+    font-style: italic;
+  }
+}
+
+/* Dynamic transferring animated background (Dark, Crimson Red, Deep Violet, Pitch Black) */
+.gothic-transfer-bg {
+  background: linear-gradient(-45deg, #030005, #2b040b, #0f021c, #4a0414, #1e0538, #050109);
+  background-size: 400% 400%;
+  animation: gradientShift 16s ease infinite;
+}
+
+@keyframes gradientShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  25% {
+    background-position: 50% 100%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  75% {
+    background-position: 50% 0%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* Ambient gothic mist effect overlay */
+.gothic-radial-overlay {
+  background: 
+    radial-gradient(circle at 20% 30%, rgba(220, 38, 38, 0.18) 0%, transparent 55%),
+    radial-gradient(circle at 80% 70%, rgba(147, 51, 234, 0.22) 0%, transparent 60%),
+    radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.5) 0%, transparent 100%);
+}
+
+/* Glassmorphism containers */
+.glass-gothic {
+  background: rgba(15, 7, 24, 0.68);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glass-gothic-deep {
+  background: rgba(8, 3, 14, 0.82);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* Neon glows for borders and buttons */
+.neon-glow-red {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.neon-glow-red:hover {
+  border-color: rgba(248, 113, 113, 0.9) !important;
+  box-shadow: 
+    0 0 20px rgba(239, 68, 68, 0.55),
+    0 0 40px rgba(220, 38, 38, 0.3),
+    inset 0 0 15px rgba(239, 68, 68, 0.25);
+}
+
+.neon-glow-purple {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.neon-glow-purple:hover {
+  border-color: rgba(192, 132, 252, 0.9) !important;
+  box-shadow: 
+    0 0 20px rgba(168, 85, 247, 0.55),
+    0 0 40px rgba(147, 51, 234, 0.3),
+    inset 0 0 15px rgba(168, 85, 247, 0.25);
+}
+
+.neon-glow-crimson-active {
+  border-color: rgba(239, 68, 68, 0.85);
+  box-shadow: 
+    0 0 25px rgba(220, 38, 38, 0.45),
+    inset 0 0 12px rgba(220, 38, 38, 0.25);
+}
+
+/* Pulsing aura */
+@keyframes darkPulse {
+  0%, 100% {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1.04);
+  }
+}
+.animate-dark-pulse {
+  animation: darkPulse 4s ease-in-out infinite;
+}
+
+/* Floating animation for chibi characters */
+@keyframes chibiFloatA {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(-1.5deg);
+  }
+}
+
+@keyframes chibiFloatB {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(1.5deg);
+  }
+}
+
+.animate-chibi-a {
+  animation: chibiFloatA 4.5s ease-in-out infinite;
+}
+
+.animate-chibi-b {
+  animation: chibiFloatB 5s ease-in-out infinite;
+}
+
+/* Tone grading for Chibi art to seamlessly match dark gothic/LSD red-purple palette */
+.gothic-chibi-tone-red {
+  filter: contrast(1.08) saturate(1.15) brightness(0.92) drop-shadow(0 0 18px rgba(220, 38, 38, 0.45));
+}
+
+.gothic-chibi-tone-purple {
+  filter: contrast(1.08) saturate(1.15) brightness(0.92) drop-shadow(0 0 18px rgba(168, 85, 247, 0.45));
+}
+
+.chibi-frame-dark {
+  background: radial-gradient(circle at center, rgba(30, 10, 38, 0.9) 0%, rgba(10, 3, 14, 0.95) 75%, rgba(4, 1, 6, 1) 100%);
+  box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.8), 0 0 25px rgba(0, 0, 0, 0.9);
+}
+

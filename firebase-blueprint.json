@@ -1,0 +1,279 @@
+{
+  "entities": {
+    "Admin": {
+      "title": "Admin",
+      "description": "Authorized admin user record keyed by Firebase Auth UID",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the administrator"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Administrator role"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted"
+        }
+      },
+      "required": ["uid", "role", "createdAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Thể loại nhân vật Roleplay",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Mã thể loại duy nhất"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Tên thể loại"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Mô tả thể loại"
+        }
+      },
+      "required": ["id", "name"]
+    },
+    "Character": {
+      "title": "Character",
+      "description": "Cơ sở dữ liệu chính của nhân vật",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Mã định danh nhân vật (character_id)"
+        },
+        "category_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Mã thể loại liên kết"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Tên nhân vật"
+        },
+        "image_url": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400000,
+          "description": "Đường dẫn hoặc ảnh đã nén của nhân vật"
+        },
+        "slogan": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600,
+          "description": "Câu slogan của nhân vật"
+        },
+        "tag": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "Các thẻ tag phân loại"
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID của quản trị viên tạo nhân vật"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp khi tạo nhân vật"
+        }
+      },
+      "required": ["id", "category_id", "name", "image_url", "slogan", "tag", "authorUid", "createdAt"]
+    },
+    "Story": {
+      "title": "Story",
+      "description": "Cốt truyện liên kết với nhân vật qua character_id",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Mã cốt truyện"
+        },
+        "character_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Mã liên kết nhân vật"
+        },
+        "story_content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000,
+          "description": "Nội dung cốt truyện chi tiết"
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID quản trị viên"
+        }
+      },
+      "required": ["id", "character_id", "story_content", "authorUid"]
+    },
+    "Info": {
+      "title": "Info",
+      "description": "Thông tin chỉ số và profile nhân vật liên kết qua character_id",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Mã profile"
+        },
+        "character_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Mã liên kết nhân vật"
+        },
+        "info_details": {
+          "type": "object",
+          "description": "Đối tượng lưu trữ các trường profile chi tiết"
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID quản trị viên"
+        }
+      },
+      "required": ["id", "character_id", "info_details", "authorUid"]
+    },
+    "NPCList": {
+      "title": "NPCList",
+      "description": "Danh sách NPC liên quan liên kết với nhân vật qua character_id",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Mã danh sách NPC"
+        },
+        "character_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Mã liên kết nhân vật"
+        },
+        "npc_list_data": {
+          "type": "array",
+          "description": "Mảng danh sách các NPC liên quan (tối đa 30 NPC)"
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID quản trị viên"
+        }
+      },
+      "required": ["id", "character_id", "npc_list_data", "authorUid"]
+    },
+    "Link": {
+      "title": "Link",
+      "description": "Đường link đích liên kết với nhân vật qua character_id",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Mã link"
+        },
+        "character_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Mã liên kết nhân vật"
+        },
+        "destination_url": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048,
+          "description": "Đường dẫn đích (URL) mở sang trang roleplay"
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID quản trị viên"
+        }
+      },
+      "required": ["id", "character_id", "destination_url", "authorUid"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Quản lý danh sách UID quản trị viên được cấp quyền"
+    },
+    "/Categories_DB/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Lưu trữ 12 danh mục thể loại"
+    },
+    "/Characters_DB/{characterId}": {
+      "schema": { "$ref": "#/entities/Character" },
+      "description": "Bảng chính lưu hồ sơ cơ bản của nhân vật"
+    },
+    "/Stories_DB/{storyId}": {
+      "schema": { "$ref": "#/entities/Story" },
+      "description": "Bảng lưu cốt truyện, liên kết bằng character_id"
+    },
+    "/Infos_DB/{infoId}": {
+      "schema": { "$ref": "#/entities/Info" },
+      "description": "Bảng lưu chỉ số và profile, liên kết bằng character_id"
+    },
+    "/NPCs_DB/{npcId}": {
+      "schema": { "$ref": "#/entities/NPCList" },
+      "description": "Bảng lưu NPC liên quan, liên kết bằng character_id"
+    },
+    "/Links_DB/{linkId}": {
+      "schema": { "$ref": "#/entities/Link" },
+      "description": "Bảng lưu link đích, liên kết bằng character_id"
+    }
+  }
+}
